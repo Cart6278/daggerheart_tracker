@@ -22,19 +22,24 @@ daggerheart_tracker/
 ├── display/
 │   ├── renderer.py          # Draws the full scene each frame
 │   ├── gem_animator.py      # Sprite sheet loading, frame stepping, animation state
-│   └── layout.py            # Computes screen regions dynamically from window size
-├── assets/
+│   ├── layout.py            # Computes screen regions dynamically from window size
+│   └── menu.py              # Startup menu for display settings (grayscale, Fear only)
+├── assets/                  # Optional — not in the repo yet (see note below)
 │   ├── sprites/
 │   │   ├── fear_gem.png     # Fear gem sprite sheet (all animation frames in one PNG)
 │   │   └── hope_gem.png     # Hope gem sprite sheet
 │   └── fonts/
-│       └── pixel_font.ttf   # Pixel-style font for the counter display (optional)
+│       └── pixel_font.ttf   # Pixel-style font for the counter display
 ├── .vscode/
 │   └── launch.json          # VSCode Run and Debug configurations
 └── tests/
     ├── test_game_state.py   # Unit tests for game logic (no Pygame required)
     └── test_input.py        # Unit tests for input translation
 ```
+
+> **Assets are optional.** The `assets/` folder doesn't exist yet. Without it, the app draws
+> simple gem shapes and uses the system monospace font. Add the files at the paths shown
+> above and they're picked up automatically.
 
 ## Screen Layout
 
@@ -45,19 +50,19 @@ daggerheart_tracker/
 │                                                         │
 │      7    ◄────── counter ────────►    4                │
 │                                                         │
-│  ◆ ◆ ◆ ◆ ◆ ◆         ◆ ◆ ◆ ◆                            │
-│  ◆ ◇ ◇ ◇ ◇ ◇         ◇ ◇                                │
-│  ↑ filled  ↑ empty   ↑ filled  ↑ empty                  │
+│  ◆ ◆ ◆ ◆ ◆ ◆                  ◆ ◆ ◆ ◆ ◇ ◇               │
+│  ◆ ◇ ◇ ◇ ◇ ◇                                            │
 │                                                         │
-│            ↑/↓ Fear   →/← Hope   [R] Reset              │
-│                          [Q] Quit                       │
+│      ↑/↓ Fear   →/← Hope   [R] Reset   [Q] Quit         │
 └─────────────────────────────────────────────────────────┘
 
 ◆ = filled gem (animated on change)
 ◇ = empty gem slot (static, dimmed)
 ```
 
-The display is split into two vertical halves — Fear (left, gold) and Hope (right, teal). Each half shows a label, a large numeric counter, and a 2-row grid of up to 12 gems. The layout recalculates automatically when the window is resized.
+The display is split into two vertical halves — Fear (left, green) and Hope (right, blue). Each half shows a label, a large numeric counter, and a grid of gems: up to 12 for Fear and up to 6 for Hope. Gems fill left to right, up to 6 per row, and the grid drops to fewer columns if the window gets narrow. The layout recalculates automatically when the window is resized.
+
+In **Fear only** mode, the Hope half is hidden and the Fear tracker fills the whole screen.
 
 ---
 
@@ -100,9 +105,10 @@ pip install -r requirements.txt
 
 ### 3. Select the interpreter in VSCode
 
-1. Press `Ctrl+Shift+P` and type `Python: Select Interpreter`
+1. Open the Command Palette (`Ctrl+Shift+P` on Windows, `Cmd+Shift+P` on macOS) and type `Python: Select Interpreter`
 2. Choose the entry showing `.venv`:
-   `Python 3.x.x ('.venv': venv) .\.venv\Scripts\python.exe`
+   - Windows: `Python 3.x.x ('.venv': venv) .\.venv\Scripts\python.exe`
+   - macOS: `Python 3.x.x ('.venv': venv) ./.venv/bin/python`
 
 The status bar at the bottom of VSCode will update to show the active interpreter.
 
@@ -112,7 +118,7 @@ The status bar at the bottom of VSCode will update to show the active interprete
 
 ### Via Run and Debug (recommended)
 
-1. Press `Ctrl+Shift+D` to open the Run and Debug panel
+1. Press `Ctrl+Shift+D` (`Cmd+Shift+D` on macOS) to open the Run and Debug panel
 2. Select a configuration from the dropdown:
    - **Run Daggerheart Tracker** — launches `main.py`
    - **Run Tests** — runs `pytest` across the `tests/` folder
@@ -124,18 +130,32 @@ The status bar at the bottom of VSCode will update to show the active interprete
 python main.py
 ```
 
+### Startup menu
+
+When the app starts, it shows a **Display Settings** menu:
+
+| Option | What it does |
+| --- | --- |
+| Grayscale Mode | Switches to a black, gray and white palette for e-ink / liquid-ink displays |
+| Fear Only | Hides the Hope tracker so Fear fills the whole screen |
+| Start Game | Opens the tracker with the chosen settings |
+
+Use `↑`/`↓` (or `W`/`S`) to move between options, `←`/`→` (or `A`/`D`) to turn a setting off or on, and `Enter` or `Space` on **Start Game** to begin.
+
+The menu's starting values come from `GRAYSCALE_MODE` and `HIDE_HOPE` in `config.py`. To skip the menu and use those values directly, set `SHOW_STARTUP_MENU = False`.
+
 ---
 
 ## Keyboard Controls
 
-| Key | Action |
-| --- | --- |
-| `↑` | Add Fear |
-| `↓` | Subtract Fear |
-| `→` | Add Hope |
-| `←` | Subtract Hope |
-| `R` | Reset both to 0 |
-| `Q` | Quit |
+| Key | Alternative | Action |
+| --- | --- | --- |
+| `↑` | `W` | Add Fear |
+| `↓` | `S` | Subtract Fear |
+| `→` | `D` | Add Hope |
+| `←` | `A` | Subtract Hope |
+| `R` | | Reset both to 0 |
+| `Q` | | Quit |
 
 ---
 
@@ -146,18 +166,25 @@ All configuration lives in `config.py`. This is the **only file that changes** w
 Key settings:
 
 ```python
-SCREEN_WIDTH  = 480     # Starting window width (resizable during development)
-SCREEN_HEIGHT = 320     # Starting window height
+SCREEN_WIDTH  = 800     # Starting window width (resizable during development)
+SCREEN_HEIGHT = 480     # Starting window height
 FULLSCREEN    = False   # Set True on Pi
 RESIZABLE     = True    # Allow window resizing on laptop; set False on Pi
 
 GEM_SCALE     = 3       # Pixel art scale multiplier (gem size auto-fits the window)
+GEM_COLS_MAX  = 6       # Gems per row; drops by 2 at a time as the window narrows
 
-FEAR_MAX      = 12      # Daggerheart standard
-HOPE_MAX      = 12
+FEAR_MAX      = 12      # Daggerheart standard maximum
+HOPE_MAX      = 6       # Daggerheart standard maximum
+
+GRAYSCALE_MODE    = False  # Set True for e-ink / liquid-ink displays
+HIDE_HOPE         = False  # Set True to show only the Fear tracker
+SHOW_STARTUP_MENU = True   # Show the Display Settings menu on launch
 
 USE_GPIO      = False   # Set True on Raspberry Pi
 ```
+
+Colors for both the normal and grayscale palettes are also defined in `config.py`.
 
 > **Window resizing:** The layout recalculates whenever the window is resized, so gem grids,
 > counters, and labels always scale and reposition correctly. No manual size changes needed.
@@ -232,4 +259,4 @@ GPIO_RESET         = 24   # A button
 GPIO_QUIT          = 25   # B button
 ```
 
-Steps 1–9 of the build order happen entirely on a laptop. Step 10 is the only step that requires hardware.
+Everything except this section can be developed and tested on a laptop. Hardware is only needed for these deployment steps.
