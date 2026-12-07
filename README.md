@@ -138,7 +138,7 @@ When the app starts, it shows a **Display Settings** menu:
 | Option | What it does |
 | --- | --- |
 | Grayscale Mode | Switches to a black, gray and white palette for e-ink / liquid-ink displays |
-| Fear Only | Hides the Hope tracker so Fear fills the whole screen |
+| Fear Only | Hides the Hope tracker so Fear fills the whole screen. The Hope keys and buttons are turned off |
 | Start Game | Opens the tracker with the chosen settings |
 
 Use `↑`/`↓` (or `W`/`S`) to move between options, `←`/`→` (or `A`/`D`) to turn a setting off or on, and `Enter` or `Space` on **Start Game** to begin.

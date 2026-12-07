@@ -1,6 +1,9 @@
 import pygame
 import config
 
+# Actions that are ignored while Hope is hidden (Fear only mode)
+_HOPE_ACTIONS = {"HOPE_ADD", "HOPE_SUBTRACT"}
+
 
 class InputHandler:
     def __init__(self):
@@ -12,10 +15,18 @@ class InputHandler:
         Returns a list of action strings for this frame.
         e.g. ['FEAR_ADD'] or ['HOPE_SUBTRACT', 'RESET']
         Called once per frame from the main loop.
+
+        When config.HIDE_HOPE is True, Hope actions are dropped so the
+        hidden Hope value can't change in the background.
         """
         if config.USE_GPIO:
-            return self._read_gpio()
-        return self._read_keyboard(pygame_events)
+            actions = self._read_gpio()
+        else:
+            actions = self._read_keyboard(pygame_events)
+
+        if config.HIDE_HOPE:
+            actions = [a for a in actions if a not in _HOPE_ACTIONS]
+        return actions
 
     # ── Keyboard (development / laptop) ───────────────────────────────────────
     def _read_keyboard(self, events) -> list[str]:

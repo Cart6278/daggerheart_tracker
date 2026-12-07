@@ -85,7 +85,7 @@ class Layout:
         Returns a list of (x, y) positions for every slot in the grid,
         ordered left-to-right, top-to-bottom.
 
-        Total slots = FEAR_MAX (or HOPE_MAX) — both share the same maximum.
+        Total slots = FEAR_MAX (or HOPE_MAX)
         """
         max_gems = config.FEAR_MAX if gem_type == "fear" else config.HOPE_MAX
         return [self.gem_position(gem_type, i) for i in range(max_gems)]

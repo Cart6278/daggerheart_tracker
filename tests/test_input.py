@@ -129,6 +129,68 @@ def test_non_keydown_event_ignored():
     pygame.quit()
 
 
+# ── Fear only mode (HIDE_HOPE) ────────────────────────────────────────────────
+
+
+def test_hope_keys_ignored_when_hope_hidden():
+    import pygame
+
+    pygame.init()
+    handler = make_handler()
+    events = [
+        make_keydown_event(pygame.K_RIGHT),
+        make_keydown_event(pygame.K_LEFT),
+        make_keydown_event(pygame.K_d),
+        make_keydown_event(pygame.K_a),
+    ]
+    with patch.object(config, "HIDE_HOPE", True):
+        assert handler.get_actions(events) == []
+    pygame.quit()
+
+
+def test_other_keys_still_work_when_hope_hidden():
+    import pygame
+
+    pygame.init()
+    handler = make_handler()
+    events = [
+        make_keydown_event(pygame.K_UP),
+        make_keydown_event(pygame.K_RIGHT),
+        make_keydown_event(pygame.K_DOWN),
+        make_keydown_event(pygame.K_r),
+        make_keydown_event(pygame.K_q),
+    ]
+    with patch.object(config, "HIDE_HOPE", True):
+        actions = handler.get_actions(events)
+    assert actions == ["FEAR_ADD", "FEAR_SUBTRACT", "RESET", "QUIT"]
+    pygame.quit()
+
+
+def test_hope_keys_work_when_hope_shown():
+    import pygame
+
+    pygame.init()
+    handler = make_handler()
+    events = [make_keydown_event(pygame.K_RIGHT), make_keydown_event(pygame.K_LEFT)]
+    with patch.object(config, "HIDE_HOPE", False):
+        assert handler.get_actions(events) == ["HOPE_ADD", "HOPE_SUBTRACT"]
+    pygame.quit()
+
+
+def test_gpio_hope_buttons_ignored_when_hope_hidden():
+    with patch.object(config, "USE_GPIO", False):
+        from core.input_handler import InputHandler
+
+        handler = InputHandler()
+    gpio_actions = ["FEAR_ADD", "HOPE_ADD", "HOPE_SUBTRACT", "RESET"]
+    with (
+        patch.object(config, "USE_GPIO", True),
+        patch.object(config, "HIDE_HOPE", True),
+        patch.object(handler, "_read_gpio", return_value=gpio_actions),
+    ):
+        assert handler.get_actions([]) == ["FEAR_ADD", "RESET"]
+
+
 # ── GPIO: pin map ─────────────────────────────────────────────────────────────
 
 

@@ -85,4 +85,4 @@ GPIO_FEAR_SUBTRACT = 27  # D-pad Down
 GPIO_HOPE_ADD = 22  # D-pad Right
 GPIO_HOPE_SUBTRACT = 23  # D-pad Left
 GPIO_RESET = 24  # A button
-GPIO_QUIT = 25  # B button (long-press to quit)
+GPIO_QUIT = 25  # B button
