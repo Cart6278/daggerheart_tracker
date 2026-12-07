@@ -42,7 +42,7 @@ def main():
             config.GRAYSCALE_MODE = menu.grayscale
             config.HIDE_HOPE = menu.hide_hope
             # Re-evaluate colors now that mode has changed
-            _update_colors()
+            config.apply_color_mode()
 
     state = GameState()
     layout = Layout(*screen.get_size())
@@ -122,18 +122,6 @@ def _load_font(size: int) -> pygame.font.Font:
     if os.path.exists(font_path):
         return pygame.font.Font(font_path, size)
     return pygame.font.SysFont("monospace", size)
-
-
-def _update_colors():
-    """Re-evaluate color constants based on current display mode settings."""
-    config.COLOR_BG = (0, 0, 0) if config.GRAYSCALE_MODE else (18, 10, 30)
-    config.COLOR_FEAR_TEXT = (125, 125, 125) if config.GRAYSCALE_MODE else (174, 232, 4)
-    config.COLOR_HOPE_TEXT = (
-        (225, 225, 225) if config.GRAYSCALE_MODE else (50, 150, 200)
-    )
-    config.COLOR_UI_MUTED = (
-        (170, 170, 170) if config.GRAYSCALE_MODE else (122, 107, 138)
-    )
 
 
 if __name__ == "__main__":

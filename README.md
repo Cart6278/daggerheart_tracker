@@ -33,6 +33,7 @@ daggerheart_tracker/
 ├── .vscode/
 │   └── launch.json          # VSCode Run and Debug configurations
 └── tests/
+    ├── test_config.py       # Unit tests for color mode switching
     ├── test_game_state.py   # Unit tests for game logic (no Pygame required)
     └── test_input.py        # Unit tests for input translation
 ```

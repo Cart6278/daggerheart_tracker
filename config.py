@@ -39,10 +39,35 @@ _COLOR_FEAR_TEXT_GRAY = (125, 125, 125)  # Dark gray
 _COLOR_HOPE_TEXT_GRAY = (225, 225, 225)  # White — hope counter
 _COLOR_UI_MUTED_GRAY = (170, 170, 170)  # Light gray hint text
 
-COLOR_BG = _COLOR_BG_GRAY if GRAYSCALE_MODE else _COLOR_BG_COLOR
-COLOR_FEAR_TEXT = _COLOR_FEAR_TEXT_GRAY if GRAYSCALE_MODE else _COLOR_FEAR_TEXT_COLOR
-COLOR_HOPE_TEXT = _COLOR_HOPE_TEXT_GRAY if GRAYSCALE_MODE else _COLOR_HOPE_TEXT_COLOR
-COLOR_UI_MUTED = _COLOR_UI_MUTED_GRAY if GRAYSCALE_MODE else _COLOR_UI_MUTED_COLOR
+# Active colors — set from the palettes above by apply_color_mode().
+# This file is the single source of truth for colors: change the palette
+# values above, never these directly.
+COLOR_BG = _COLOR_BG_COLOR
+COLOR_FEAR_TEXT = _COLOR_FEAR_TEXT_COLOR
+COLOR_HOPE_TEXT = _COLOR_HOPE_TEXT_COLOR
+COLOR_UI_MUTED = _COLOR_UI_MUTED_COLOR
+
+
+def apply_color_mode():
+    """Set the active COLOR_* values from GRAYSCALE_MODE.
+
+    Called once below at import, and again by main.py after the startup
+    menu changes GRAYSCALE_MODE.
+    """
+    global COLOR_BG, COLOR_FEAR_TEXT, COLOR_HOPE_TEXT, COLOR_UI_MUTED
+    if GRAYSCALE_MODE:
+        COLOR_BG = _COLOR_BG_GRAY
+        COLOR_FEAR_TEXT = _COLOR_FEAR_TEXT_GRAY
+        COLOR_HOPE_TEXT = _COLOR_HOPE_TEXT_GRAY
+        COLOR_UI_MUTED = _COLOR_UI_MUTED_GRAY
+    else:
+        COLOR_BG = _COLOR_BG_COLOR
+        COLOR_FEAR_TEXT = _COLOR_FEAR_TEXT_COLOR
+        COLOR_HOPE_TEXT = _COLOR_HOPE_TEXT_COLOR
+        COLOR_UI_MUTED = _COLOR_UI_MUTED_COLOR
+
+
+apply_color_mode()
 
 # ── Input: Keyboard (development / laptop) ────────────────────────────────────
 KEY_FEAR_ADD = "up"
