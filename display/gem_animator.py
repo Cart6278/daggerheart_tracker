@@ -5,32 +5,32 @@ import config
 
 class GemAnimator:
     def __init__(self, sprite_sheet_path: str, frame_count: int, frame_size: int):
-        self.state         = 'idle'  # 'idle' | 'appearing' | 'vanishing'
-        self.frame_idx     = 0
-        self.pending_delta = 0       # +1 while appearing, -1 while vanishing, 0 when idle
-        self._last_tick    = 0
+        self.state = "idle"  # 'idle' | 'appearing' | 'vanishing'
+        self.frame_idx = 0
+        self.pending_delta = 0  # +1 while appearing, -1 while vanishing, 0 when idle
+        self._last_tick = 0
 
         self.frames_scaled = self._load(sprite_sheet_path, frame_count, frame_size)
 
     # ── Triggers ──────────────────────────────────────────────────────────────
 
     def trigger_appear(self):
-        self.state         = 'appearing'
-        self.frame_idx     = 0
+        self.state = "appearing"
+        self.frame_idx = 0
         self.pending_delta = +1
-        self._last_tick    = 0
+        self._last_tick = 0
 
     def trigger_vanish(self):
-        self.state         = 'vanishing'
-        self.frame_idx     = max(0, len(self.frames_scaled) - 1)  # Play backwards
+        self.state = "vanishing"
+        self.frame_idx = max(0, len(self.frames_scaled) - 1)  # Play backwards
         self.pending_delta = -1
-        self._last_tick    = 0
+        self._last_tick = 0
 
     # ── Update ────────────────────────────────────────────────────────────────
 
     def update(self, current_time_ms: int):
         """Advance one animation frame if enough time has passed. Call once per game loop tick."""
-        if self.state == 'idle':
+        if self.state == "idle":
             return
         if current_time_ms - self._last_tick >= config.ANIM_FRAME_DURATION:
             self._advance_frame()
@@ -52,18 +52,18 @@ class GemAnimator:
     # ── Internal ──────────────────────────────────────────────────────────────
 
     def _advance_frame(self):
-        if self.state == 'appearing':
+        if self.state == "appearing":
             self.frame_idx += 1
             if self.frame_idx >= len(self.frames_scaled):
-                self.frame_idx     = max(0, len(self.frames_scaled) - 1)
-                self.state         = 'idle'
+                self.frame_idx = max(0, len(self.frames_scaled) - 1)
+                self.state = "idle"
                 self.pending_delta = 0
 
-        elif self.state == 'vanishing':
+        elif self.state == "vanishing":
             self.frame_idx -= 1
             if self.frame_idx < 0:
-                self.frame_idx     = 0
-                self.state         = 'idle'
+                self.frame_idx = 0
+                self.state = "idle"
                 self.pending_delta = 0
 
     def _load(
@@ -80,13 +80,15 @@ class GemAnimator:
         if not os.path.exists(path):
             return []
 
-        sheet  = pygame.image.load(path).convert_alpha()
+        sheet = pygame.image.load(path).convert_alpha()
         frames = [
             sheet.subsurface((i * frame_size, 0, frame_size, frame_size))
             for i in range(frame_count)
         ]
         scaled = [
-            pygame.transform.scale(f, (config.GEM_DISPLAY_SIZE, config.GEM_DISPLAY_SIZE))
+            pygame.transform.scale(
+                f, (config.GEM_DISPLAY_SIZE, config.GEM_DISPLAY_SIZE)
+            )
             for f in frames
         ]
         return scaled

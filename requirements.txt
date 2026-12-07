@@ -1,4 +1,7 @@
 pygame
 
+# Development tools
+black
+
 # Optional — only required when running on Raspberry Pi hardware
 # RPi.GPIO

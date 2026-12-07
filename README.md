@@ -41,15 +41,15 @@ daggerheart_tracker/
 ```text
 ┌─────────────────────────────────────────────────────────┐
 │                                                         │
-│   F E A R                         H O P E              │
+│   F E A R                         H O P E               │
 │                                                         │
 │      7    ◄────── counter ────────►    4                │
 │                                                         │
-│  ◆ ◆ ◆ ◆ ◆ ◆         ◆ ◆ ◆ ◆                          │
-│  ◆ ◇ ◇ ◇ ◇ ◇         ◇ ◇                       │
-│  ↑ filled  ↑ empty   ↑ filled  ↑ empty                 │
+│  ◆ ◆ ◆ ◆ ◆ ◆         ◆ ◆ ◆ ◆                            │
+│  ◆ ◇ ◇ ◇ ◇ ◇         ◇ ◇                                │
+│  ↑ filled  ↑ empty   ↑ filled  ↑ empty                  │
 │                                                         │
-│            ↑/↓ Fear   →/← Hope   [R] Reset             │
+│            ↑/↓ Fear   →/← Hope   [R] Reset              │
 │                          [Q] Quit                       │
 └─────────────────────────────────────────────────────────┘
 
@@ -170,6 +170,31 @@ The core game logic has no Pygame or GPIO dependencies and can be unit tested on
 
 ```bash
 python -m pytest tests/
+```
+
+---
+
+## Code Formatting
+
+The project uses [Black](https://black.readthedocs.io/) to format code. Black is listed in `requirements.txt`, so it's installed during setup.
+
+With the virtual environment activated, run:
+
+```bash
+black .            # format every Python file in the project
+black --check .    # only list files that would change (no edits)
+```
+
+### Format on save in VSCode
+
+1. Install the **Black Formatter** extension (`ms-python.black-formatter`)
+2. Add the following to your VSCode `settings.json`:
+
+```json
+"[python]": {
+  "editor.defaultFormatter": "ms-python.black-formatter",
+  "editor.formatOnSave": true
+}
 ```
 
 ---

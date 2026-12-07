@@ -2,12 +2,11 @@ import os
 import pygame
 import config
 
-
 # ── Fallback colors for when sprite assets are not yet available ──────────────
-_COLOR_GEM_EMPTY        = ( 40,  34,  52)                 # Very dark purple
-_COLOR_GEM_EMPTY_BORDER = ( 80,  68, 100)                 # Muted purple outline
-_COLOR_DIVIDER          = ( 50,  40,  70)                 # Subtle divider line
-_COLOR_FLASH            = (255, 255, 255)                  # Counter flash white
+_COLOR_GEM_EMPTY = (40, 34, 52)  # Very dark purple
+_COLOR_GEM_EMPTY_BORDER = (80, 68, 100)  # Muted purple outline
+_COLOR_DIVIDER = (50, 40, 70)  # Subtle divider line
+_COLOR_FLASH = (255, 255, 255)  # Counter flash white
 
 # How many frames the counter flashes white after a change
 _FLASH_FRAME_COUNT = 2
@@ -15,10 +14,10 @@ _FLASH_FRAME_COUNT = 2
 
 class Renderer:
     def __init__(self, screen, layout, fear_animator, hope_animator):
-        self.screen     = screen
-        self.layout     = layout
-        self.fear_anim  = fear_animator
-        self.hope_anim  = hope_animator
+        self.screen = screen
+        self.layout = layout
+        self.fear_anim = fear_animator
+        self.hope_anim = hope_animator
 
         self.font_large = self._load_font(48)
         self.font_small = self._load_font(20)
@@ -36,9 +35,9 @@ class Renderer:
         self._draw_labels()
         self._update_flash(game_state)
         self._draw_counters(game_state)
-        self._draw_gem_grid('fear', game_state.fear, self.fear_anim)
+        self._draw_gem_grid("fear", game_state.fear, self.fear_anim)
         if not config.HIDE_HOPE:
-            self._draw_gem_grid('hope', game_state.hope, self.hope_anim)
+            self._draw_gem_grid("hope", game_state.hope, self.hope_anim)
         self._draw_hints()
 
     # ── Layout elements ───────────────────────────────────────────────────────
@@ -54,10 +53,10 @@ class Renderer:
         )
 
     def _draw_labels(self):
-        fear_surf = self.font_small.render('F E A R', True, config.COLOR_FEAR_TEXT)
+        fear_surf = self.font_small.render("F E A R", True, config.COLOR_FEAR_TEXT)
         self._blit_centred(fear_surf, self.layout.fear_label_pos)
         if not config.HIDE_HOPE:
-            hope_surf = self.font_small.render('H O P E', True, config.COLOR_HOPE_TEXT)
+            hope_surf = self.font_small.render("H O P E", True, config.COLOR_HOPE_TEXT)
             self._blit_centred(hope_surf, self.layout.hope_label_pos)
 
     def _update_flash(self, game_state):
@@ -72,7 +71,9 @@ class Renderer:
         self._blit_centred(fear_surf, self.layout.fear_counter_pos)
 
         if not config.HIDE_HOPE:
-            hope_color = _COLOR_FLASH if self._hope_flash > 0 else config.COLOR_HOPE_TEXT
+            hope_color = (
+                _COLOR_FLASH if self._hope_flash > 0 else config.COLOR_HOPE_TEXT
+            )
             hope_surf = self.font_large.render(str(game_state.hope), True, hope_color)
             self._blit_centred(hope_surf, self.layout.hope_counter_pos)
 
@@ -83,22 +84,24 @@ class Renderer:
 
     def _draw_hints(self):
         if config.HIDE_HOPE:
-            hint_text = '\u2191/\u2193 Fear   [R] Reset   [Q] Quit'
+            hint_text = "\u2191/\u2193 Fear   [R] Reset   [Q] Quit"
         else:
-            hint_text = '\u2191/\u2193 Fear   \u2192/\u2190 Hope   [R] Reset   [Q] Quit'
+            hint_text = "\u2191/\u2193 Fear   \u2192/\u2190 Hope   [R] Reset   [Q] Quit"
         hint = self.font_small.render(hint_text, True, config.COLOR_UI_MUTED)
         self._blit_centred(hint, self.layout.hint_pos)
 
     # ── Gem grid ──────────────────────────────────────────────────────────────
 
     def _draw_gem_grid(self, gem_type, count, animator):
-        max_gems      = config.FEAR_MAX if gem_type == 'fear' else config.HOPE_MAX
-        anim_index    = self.layout.animated_gem_index(count, animator.pending_delta)
-        filled_color  = config.COLOR_FEAR_TEXT if gem_type == 'fear' else config.COLOR_HOPE_TEXT
+        max_gems = config.FEAR_MAX if gem_type == "fear" else config.HOPE_MAX
+        anim_index = self.layout.animated_gem_index(count, animator.pending_delta)
+        filled_color = (
+            config.COLOR_FEAR_TEXT if gem_type == "fear" else config.COLOR_HOPE_TEXT
+        )
 
         for i in range(max_gems):
-            pos     = self.layout.gem_position(gem_type, i)
-            is_anim = (i == anim_index and animator.state != 'idle')
+            pos = self.layout.gem_position(gem_type, i)
+            is_anim = i == anim_index and animator.state != "idle"
 
             if is_anim:
                 self._draw_animated_gem(pos, animator)
@@ -132,16 +135,16 @@ class Renderer:
         for animated slots, but static filled/empty slots will still use this
         until per-slot sprite support is added.
         """
-        size    = self.layout.gem_size
+        size = self.layout.gem_size
         surface = pygame.Surface((size, size), pygame.SRCALPHA)
-        cx, cy  = size // 2, size // 2
-        margin  = size // 6
+        cx, cy = size // 2, size // 2
+        margin = size // 6
 
         points = [
-            (cx,          margin),        # top
-            (size - margin, cy),          # right
-            (cx,          size - margin), # bottom
-            (margin,      cy),            # left
+            (cx, margin),  # top
+            (size - margin, cy),  # right
+            (cx, size - margin),  # bottom
+            (margin, cy),  # left
         ]
 
         if filled:
@@ -150,10 +153,10 @@ class Renderer:
             highlight = tuple(min(c + 60, 255) for c in color)
             inner = size // 5
             inner_pts = [
-                (cx,           cy - inner),
-                (cx + inner,   cy),
-                (cx,           cy + inner),
-                (cx - inner,   cy),
+                (cx, cy - inner),
+                (cx + inner, cy),
+                (cx, cy + inner),
+                (cx - inner, cy),
             ]
             pygame.draw.polygon(surface, highlight, inner_pts)
         else:
@@ -169,7 +172,7 @@ class Renderer:
 
     @staticmethod
     def _load_font(size: int) -> pygame.font.Font:
-        font_path = os.path.join('assets', 'fonts', 'pixel_font.ttf')
+        font_path = os.path.join("assets", "fonts", "pixel_font.ttf")
         if os.path.exists(font_path):
             return pygame.font.Font(font_path, size)
-        return pygame.font.SysFont('monospace', size)
+        return pygame.font.SysFont("monospace", size)
